@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIDEO EDITOR GUY — Free Premiere Pro + CapCut AI NLE Studio</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f59e0b'/><text x='16' y='21' font-family='sans-serif' font-size='11' font-weight='800' text-anchor='middle' fill='%230b0d11'>VEG</text></svg>" />
+  <meta name="description" content="100% Free, Open-Source Premiere Pro + CapCut hybrid NLE Studio powered by Kiran, an Autonomous Masterclass AI Video Editor Agent with Forensic Video & Audio QC." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/studio.css" />
+</head>
+<body>
+  <div id="studio-app" class="studio-shell">
+    <!-- TOP NLE HEADER / TRANSPORT BAR -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div class="brand-mark" aria-hidden="true">VEG</div>
+        <div class="brand-text">
+          <h1>VIDEO EDITOR GUY</h1>
+          <span class="brand-sub">PREMIERE PRECISION &bull; CAPCUT VELOCITY &bull; AI AGENT</span>
+        </div>
+      </div>
+
+      <div class="project-cluster">
+        <select id="project-select" class="ctrl-select" title="Switch Project"></select>
+        <input id="project-name-input" class="ctrl-input project-name-input" type="text" value="Untitled Studio Project" aria-label="Project Name" />
+        <button id="btn-new-project" class="btn btn-ghost btn-sm" title="Create New Project">+ New</button>
+        <button id="btn-export-veg" class="btn btn-ghost btn-sm" title="Save editable .veg.json project for later edits">Save .veg</button>
+        <label class="btn btn-ghost btn-sm" title="Load saved .veg.json project">Load .veg<input id="import-veg-input" type="file" accept=".json,.veg.json" hidden /></label>
+      </div>
+
+      <div class="aspect-cluster" role="group" aria-label="Aspect Ratio">
+        <button class="aspect-pill active" data-aspect="16:9">16:9</button>
+        <button class="aspect-pill" data-aspect="9:16">9:16</button>
+        <button class="aspect-pill" data-aspect="1:1">1:1</button>
+        <button class="aspect-pill" data-aspect="4:5">4:5</button>
+        <button class="aspect-pill" data-aspect="21:9">21:9</button>
+      </div>
+
+      <div class="action-cluster">
+        <div id="header-qc-badge" class="qc-pill" title="Latest Forensic QC Score">QC --</div>
+        <button id="btn-demo-pack" class="btn btn-secondary">Demo Pack</button>
+        <button id="btn-auto-edit-raw" class="btn btn-secondary" title="One-Click Whisper STT + Filler Cut + Face-Track + SFX/BGM + Grade + QC">Auto-Edit Raw</button>
+        <button id="btn-render-master" class="btn btn-primary">
+          <span class="btn-dot"></span> Auto-Tune &amp; Render MP4
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <main class="workspace-grid">
+      <!-- LEFT DOCK: MEDIA BIN, TEMPLATES, LUTS, TRANSITIONS, CAPTIONS -->
+      <aside class="dock dock-left" aria-label="Assets and Effects">
+        <nav class="dock-tabs" role="tablist">
+          <button class="dock-tab active" data-left-tab="media">Media</button>
+          <button class="dock-tab" data-left-tab="templates">Templates</button>
+          <button class="dock-tab" data-left-tab="luts">LUTs</button>
+          <button class="dock-tab" data-left-tab="transitions">Trans</button>
+          <button class="dock-tab" data-left-tab="captions">Captions</button>
+        </nav>
+
+        <!-- TAB: MEDIA BIN -->
+        <section id="left-media" class="dock-pane active">
+          <div class="pane-toolbar">
+            <label class="btn btn-secondary btn-sm upload-label">
+              + Import Media
+              <input id="media-upload-input" type="file" accept="video/*,audio/*,image/*" hidden />
+            </label>
+            <button id="btn-refresh-media" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+          <div id="media-bin-grid" class="media-grid"></div>
+        </section>
+
+        <!-- TAB: TEMPLATES -->
+        <section id="left-templates" class="dock-pane">
+          <p class="pane-hint">One-click Premiere Pro &amp; CapCut project blueprints.</p>
+          <div id="templates-list" class="card-stack"></div>
+        </section>
+
+        <!-- TAB: LUTS & COLOR PRESETS -->
+        <section id="left-luts" class="dock-pane">
+          <p class="pane-hint">Click any cinema LUT to grade the entire timeline.</p>
+          <div id="luts-list" class="lut-grid"></div>
+        </section>
+
+        <!-- TAB: TRANSITIONS -->
+        <section id="left-transitions" class="dock-pane">
+          <p class="pane-hint">Select a V1 clip (clip 2+) then click a transition.</p>
+          <div id="transitions-list" class="chip-grid"></div>
+        </section>
+
+        <!-- TAB: CAPCUT TRENDY CAPTION DESIGNER -->
+        <section id="left-captions" class="dock-pane">
+          <div class="form-row-inline" style="margin-bottom:6px;">
+            <label class="switch-label">
+              <input id="cap-enabled-toggle" type="checkbox" />
+              <span>Enable Trendy Captions</span>
+            </label>
+          </div>
+          <div class="insp-grid" style="margin-bottom:8px;">
+            <label class="span-2">Font Family
+              <select id="cap-font-select" class="ctrl-select"></select>
+            </label>
+            <label class="span-2">Kinetic Effect
+              <select id="cap-effect-select" class="ctrl-select"></select>
+            </label>
+            <label>Position
+              <select id="cap-pos-select" class="ctrl-select">
+                <option value="lower_third">Lower Third</option>
+                <option value="bottom">Bottom</option>
+                <option value="center">Center</option>
+                <option value="top">Top</option>
+              </select>
+            </label>
+            <label>Size (<span id="cap-size-val">56</span>)
+              <input id="cap-size-slider" type="range" min="28" max="96" value="56" />
+            </label>
+            <label>Highlight Color<input id="cap-hl-color" type="color" value="#FACC15" class="ctrl-input" style="height:28px;padding:2px;" /></label>
+            <label>Text Color<input id="cap-prim-color" type="color" value="#FFFFFF" class="ctrl-input" style="height:28px;padding:2px;" /></label>
+            <label>Outline Color<input id="cap-out-color" type="color" value="#000000" class="ctrl-input" style="height:28px;padding:2px;" /></label>
+            <label class="switch-label" style="margin-top:12px;"><input id="cap-upper-toggle" type="checkbox" /> ALL CAPS</label>
+          </div>
+          <label class="field-label">13 Trendy Viral &amp; Cinema Styles</label>
+          <div id="caption-styles-list" class="card-stack compact-stack" style="max-height:175px;overflow-y:auto;"></div>
+          <label class="field-label" style="margin-top:10px;">Auto-Sync Script / Voiceover Text</label>
+          <textarea id="cap-script-input" class="ctrl-textarea" rows="2" placeholder="Paste narration script or leave blank for local Whisper base STT..."></textarea>
+          <button id="btn-gen-captions" class="btn btn-secondary btn-full" style="margin-top:6px;">Generate Word-by-Word Captions</button>
+          <label class="field-label" style="margin-top:10px;">Click-to-Edit Caption Cues</label>
+          <div id="caption-cue-editor" class="cue-editor-list"></div>
+        </section>
+      </aside>
+
+      <!-- CENTER: PROGRAM MONITOR & TRANSPORT -->
+      <section class="monitor-pane" aria-label="Program Monitor">
+        <div class="monitor-header">
+          <div class="monitor-mode-tabs">
+            <button id="mode-live-btn" class="mode-btn active">Live Multi-Track</button>
+            <button id="mode-master-btn" class="mode-btn">Master Render</button>
+          </div>
+          <div class="monitor-meta">
+            <span id="monitor-res-badge" class="mono-chip">1280&times;720 &bull; 30fps</span>
+            <label class="guide-toggle"><input id="safe-guides-toggle" type="checkbox" checked /> Safe Guides</label>
+          </div>
+        </div>
+
+        <div class="monitor-stage">
+          <div id="viewport-frame" class="viewport-frame ratio-16-9">
+            <video id="program-video" playsinline preload="metadata"></video>
+            <div id="viewport-empty" class="viewport-empty">
+              <div class="empty-title">No Footage Loaded</div>
+              <p>Click <strong>Demo Pack</strong> or <strong>Auto-Edit Raw</strong> to start editing immediately.</p>
+            </div>
+            <div id="viewport-titlecard" class="viewport-titlecard hidden">
+              <div class="tc-bar"></div>
+              <div id="tc-preview-title" class="tc-title"></div>
+              <div id="tc-preview-sub" class="tc-sub"></div>
+            </div>
+            <div id="live-v2-overlay" class="live-v2-overlay"></div>
+            <div id="live-progress-bar" class="live-progress-bar hidden"><div id="live-progress-fill"></div></div>
+            <div id="safe-guides-overlay" class="safe-guides">
+              <div class="guide-action"></div>
+              <div class="guide-title"></div>
+            </div>
+            <div id="live-caption-preview" class="live-caption-preview hidden"></div>
+            <div id="render-spinner-overlay" class="render-overlay hidden">
+              <div class="spinner"></div>
+              <div id="render-status-text" class="render-status-text">Compiling Timeline &amp; Running Forensic QC Loop...</div>
+            </div>
+          </div>
+          <div class="vu-meter-strip" title="Live Stereo Audio Bus VU Meter (v5.0)">
+            <div class="vu-bars">
+              <div class="vu-col"><div id="vu-bar-l" class="vu-fill"></div></div>
+              <div class="vu-col"><div id="vu-bar-r" class="vu-fill"></div></div>
+            </div>
+            <div id="vu-db-label" class="vu-db">-∞</div>
+          </div>
+        </div>
+
+        <div class="transport-bar">
+          <div class="transport-left">
+            <span id="timecode-display" class="timecode">00:00:00:00</span>
+            <span id="duration-display" class="timecode-dim">/ 00:00:00:00</span>
+          </div>
+          <div class="transport-controls">
+            <button id="btn-step-back" class="btn btn-icon" title="Step Back 0.5s">&laquo;</button>
+            <button id="btn-play-pause" class="btn btn-play" title="Play / Pause (Space)">&#9654;</button>
+            <button id="btn-step-fwd" class="btn btn-icon" title="Step Forward 0.5s">&raquo;</button>
+          </div>
+          <div class="transport-right">
+            <button id="btn-view-compare" class="btn btn-ghost btn-sm hidden">Before/After</button>
+            <a id="btn-download-master" class="btn btn-ghost btn-sm hidden" download="video_editor_guy_master.mp4">Download MP4</a>
+            <button id="btn-view-sheet" class="btn btn-ghost btn-sm hidden">Contact Sheet</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT DOCK: AI EDITOR AGENT, PREMIERE INSPECTOR, FORENSIC QC -->
+      <aside class="dock dock-right" aria-label="AI Editor and Inspector">
+        <nav class="dock-tabs" role="tablist">
+          <button class="dock-tab active" data-right-tab="agent">AI Editor</button>
+          <button class="dock-tab" data-right-tab="inspector">Inspector</button>
+          <button class="dock-tab" data-right-tab="qc">QC Lab</button>
+          <button class="dock-tab" data-right-tab="tuner">Tuner</button>
+        </nav>
+
+        <!-- TAB: AUTONOMOUS AI EDITOR AGENT -->
+        <section id="right-agent" class="dock-pane active agent-pane">
+          <div class="agent-banner">
+            <div class="agent-avatar">K</div>
+            <div>
+              <div class="agent-name">Kiran v2.0 &mdash; Master AI Editor</div>
+              <div class="agent-role">Whisper STT &bull; Face-Track &bull; SFX/BGM &bull; EBU R128</div>
+            </div>
+          </div>
+
+          <div class="quick-prompts">
+            <button class="quick-chip" data-prompt="Auto-edit my raw footage into a viral 9:16 short with face tracking, Whisper captions, filler removal, SFX, BGM, and render">Auto-Edit Raw (9:16)</button>
+            <button class="quick-chip" data-prompt="Make a viral 9:16 reel with Hormozi bold captions, progress bar, zoomin transitions, and vivid color">Viral 9:16 Reel</button>
+            <button class="quick-chip" data-prompt="Cut all silences with punch-in zoom and enable CapCut pop captions">Cut Silences</button>
+            <button class="quick-chip" data-prompt="Beat-sync cuts to music with cyberpunk neon grade and zoomin transitions">Beat-Sync Edit</button>
+            <button class="quick-chip" data-prompt="Turn into a 21:9 cinema trailer with teal and orange grade, vignette, fadeblack transitions, and J-cuts">Cinema Trailer</button>
+          </div>
+
+          <div id="editorial-health-box" class="health-box"></div>
+          <div id="agent-chat-log" class="chat-log"></div>
+
+          <form id="agent-chat-form" class="chat-form">
+            <textarea id="agent-prompt-input" class="ctrl-textarea" rows="2" placeholder="Tell Kiran what to edit... e.g. 'Make 9:16, cut silences, teal & orange, Hormozi captions, and render'"></textarea>
+            <div class="chat-form-footer">
+              <label class="switch-label small-switch">
+                <input id="agent-autorender-toggle" type="checkbox" />
+                <span>Auto-Render + QC</span>
+              </label>
+              <button type="submit" id="btn-agent-send" class="btn btn-primary btn-sm">Execute Edit</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- TAB: PREMIERE PRO INSPECTOR -->
+        <section id="right-inspector" class="dock-pane inspector-pane">
+          <div class="inspector-section">
+            <div class="section-hdr">Selected Clip <span id="insp-clip-name" class="mono-dim">None</span></div>
+            <div id="clip-inspector-controls" class="insp-grid">
+              <label>Trim In (s)<input id="insp-trim-start" type="number" step="0.1" min="0" class="ctrl-input" /></label>
+              <label>Trim Out (s)<input id="insp-trim-end" type="number" step="0.1" min="0.2" class="ctrl-input" /></label>
+              <label>Speed (x)<input id="insp-speed" type="number" step="0.05" min="0.2" max="4.0" class="ctrl-input" /></label>
+              <label>Transition Dur (s)<input id="insp-trans-dur" type="number" step="0.05" min="0.05" max="2.0" class="ctrl-input" /></label>
+              <label>J-Cut Lead (s)<input id="insp-jcut" type="number" step="0.05" min="0" max="3" class="ctrl-input" /></label>
+              <label>L-Cut Trail (s)<input id="insp-lcut" type="number" step="0.05" min="0" max="3" class="ctrl-input" /></label>
+              <label class="span-2">Motion / Ken Burns
+                <select id="insp-ken-burns" class="ctrl-select">
+                  <option value="none">None (Static)</option>
+                  <option value="zoom_in">Ken Burns Zoom In</option>
+                  <option value="zoom_out">Ken Burns Zoom Out</option>
+                  <option value="pan_left">Cinema Pan Left</option>
+                  <option value="pan_right">Cinema Pan Right</option>
+                  <option value="punch_in">CapCut Punch-In (1.12x)</option>
+                </select>
+              </label>
+              <label class="span-2">Transition In
+                <select id="insp-transition" class="ctrl-select"></select>
+              </label>
+              <label class="switch-label"><input id="insp-reverse" type="checkbox" /> Reverse Clip</label>
+              <label class="switch-label"><input id="insp-optical-flow" type="checkbox" /> Optical-Flow Slow-Mo</label>
+              <label class="switch-label"><input id="insp-bokeh" type="checkbox" /> AI DSLR Bokeh</label>
+              <label class="switch-label"><input id="insp-chroma" type="checkbox" /> Chroma Green Key</label>
+              <label class="span-2">AI Text Behind Subject (Zero Green Screen)
+                <input id="insp-depth-headline" type="text" class="ctrl-input" placeholder="e.g. RAW TO MASTER" />
+              </label>
+              <label class="switch-label"><input id="insp-denoise" type="checkbox" /> Audio Denoise</label>
+              <label>Volume<input id="insp-volume" type="range" min="0" max="2" step="0.05" /></label>
+            </div>
+          </div>
+
+          <div class="inspector-section">
+            <div class="section-hdr">Scale Keyframes <button id="btn-add-kf" class="btn-link">+ Add @ Playhead</button></div>
+            <div class="insp-grid">
+              <label>Scale Value<input id="kf-scale-val" type="number" step="0.05" min="1.0" max="2.5" value="1.15" class="ctrl-input" /></label>
+              <label>Easing Curve
+                <select id="kf-easing" class="ctrl-select">
+                  <option value="ease_in_out">Ease In-Out</option>
+                  <option value="ease_out">Ease Out</option>
+                  <option value="ease_in">Ease In</option>
+                  <option value="linear">Linear</option>
+                </select>
+              </label>
+            </div>
+            <div id="kf-chips-list" class="kf-chips-list"></div>
+            <canvas id="bezier-curve-canvas" class="bezier-canvas" width="240" height="76" title="Bezier Easing Curve Visualizer (v5.0)"></canvas>
+          </div>
+
+          <div class="inspector-section">
+            <div class="section-hdr">Lumetri Global Color <button id="btn-reset-color" class="btn-link">Reset</button></div>
+            <div class="slider-stack">
+              <label><span>Exposure</span><span id="val-exposure" class="mono-dim">0.00</span><input id="col-exposure" type="range" min="-1.5" max="1.5" step="0.05" value="0" /></label>
+              <label><span>Contrast</span><span id="val-contrast" class="mono-dim">1.00</span><input id="col-contrast" type="range" min="0.5" max="1.8" step="0.02" value="1" /></label>
+              <label><span>Saturation</span><span id="val-saturation" class="mono-dim">1.00</span><input id="col-saturation" type="range" min="0" max="2.2" step="0.05" value="1" /></label>
+              <label><span>Temperature</span><span id="val-temperature" class="mono-dim">0.00</span><input id="col-temperature" type="range" min="-1" max="1" step="0.05" value="0" /></label>
+              <label><span>Vignette</span><span id="val-vignette" class="mono-dim">0.00</span><input id="col-vignette" type="range" min="0" max="1" step="0.05" value="0" /></label>
+              <label><span>Sharpen</span><span id="val-sharpen" class="mono-dim">0.00</span><input id="col-sharpen" type="range" min="0" max="1.5" step="0.05" value="0" /></label>
+              <label><span>Film Grain</span><span id="val-grain" class="mono-dim">0.00</span><input id="col-grain" type="range" min="0" max="1" step="0.05" value="0" /></label>
+            </div>
+          </div>
+
+          <div class="inspector-section">
+            <div class="section-hdr">Master Audio Bus (EBU R128)</div>
+            <div class="insp-grid">
+              <label class="span-2">Loudness Target
+                <select id="aud-standard" class="ctrl-select">
+                  <option value="youtube">YouTube (-14.0 LUFS / -1.0 dBTP)</option>
+                  <option value="reels_shorts">Reels / Shorts (-13.0 LUFS / -1.0 dBTP)</option>
+                  <option value="cinema">Cinema Trailer (-16.0 LUFS / -1.5 dBTP)</option>
+                  <option value="podcast_video">Podcast Video (-16.0 LUFS / -1.0 dBTP)</option>
+                  <option value="broadcast_ebu">Broadcast EBU (-23.0 LUFS / -1.0 dBTP)</option>
+                </select>
+              </label>
+              <label class="switch-label"><input id="aud-norm-toggle" type="checkbox" checked /> 2-Pass EBU R128</label>
+              <label class="switch-label"><input id="aud-duck-toggle" type="checkbox" checked /> Auto-Duck Music</label>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: FORENSIC QC LAB -->
+        <section id="right-qc" class="dock-pane qc-pane">
+          <div id="qc-scoreboard" class="qc-scoreboard">
+            <div class="qc-score-big" id="qc-total-score">--</div>
+            <div>
+              <div class="qc-grade-label" id="qc-grade-label">Not Yet Rendered</div>
+              <div class="qc-sub-label">Target &ge; 90/100 (Self-Tuning 3-Pass Loop)</div>
+            </div>
+          </div>
+          <div id="qc-pillars" class="qc-pillars"></div>
+          <div id="qc-metrics-box" class="qc-metrics-box"></div>
+          <div id="qc-passes-box" class="qc-passes-box"></div>
+          <button id="btn-run-qc-render" class="btn btn-primary btn-full" style="margin-top:10px;">Run Self-Tuning QC Render</button>
+        </section>
+
+        <!-- TAB: INSIDE SELF-TUNER & NEXT-VERSION UPGRADER -->
+        <section id="right-tuner" class="dock-pane qc-pane">
+          <div class="inspector-section" style="margin-bottom:8px;">
+            <div class="section-hdr">Inside Self-Tuner <span id="tuner-cycle-badge" class="mono-dim">Cycle 0</span></div>
+            <div id="tuner-profile-box" class="qc-metrics-box" style="margin-bottom:8px;">Loading tuner profile...</div>
+            <button id="btn-run-inside-tuner" class="btn btn-secondary btn-full">Run Inside Self-Tuner</button>
+          </div>
+          <div class="inspector-section">
+            <div class="section-hdr">Next-Version Upgrader <span id="upgrade-score-badge" class="mono-dim">--/10</span></div>
+            <div id="upgrade-manifest-box" class="qc-metrics-box" style="margin-bottom:8px;">Loading upgrade manifest...</div>
+            <button id="btn-apply-upgrades" class="btn btn-primary btn-full">Sync &amp; Apply Safe Upgrades</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- BOTTOM FULL-WIDTH MULTI-TRACK NLE TIMELINE -->
+    <section class="timeline-shell" aria-label="Multi-Track Timeline">
+      <div class="timeline-toolbar">
+        <div class="tl-tools-left">
+          <button id="tl-btn-undo" class="btn btn-ghost btn-sm" title="Undo (Ctrl+Z)">&crarr; Undo</button>
+          <button id="tl-btn-redo" class="btn btn-ghost btn-sm" title="Redo (Ctrl+Shift+Z)">Redo &rarr;</button>
+          <span class="tl-divider"></span>
+          <button id="tl-btn-split" class="btn btn-ghost btn-sm" title="Split Selected Clip at Midpoint (S)">&#9986; Split</button>
+          <button id="tl-btn-dup" class="btn btn-ghost btn-sm" title="Duplicate Selected Clip">Duplicate</button>
+          <button id="tl-btn-del" class="btn btn-ghost btn-sm danger-text" title="Delete Selected Clip">Delete</button>
+          <span class="tl-divider"></span>
+          <button id="tl-btn-silence" class="btn btn-secondary btn-sm">Auto Silence Cut</button>
+          <button id="tl-btn-beatsync" class="btn btn-secondary btn-sm">Beat-Sync Cuts</button>
+          <button id="tl-btn-title" class="btn btn-ghost btn-sm">+ Title Card</button>
+          <button id="tl-btn-lower3" class="btn btn-ghost btn-sm">+ Lower-3rd</button>
+          <button id="tl-btn-progbar" class="btn btn-ghost btn-sm">+ Progress Bar</button>
+        </div>
+        <div class="tl-tools-right">
+          <span id="tl-stats-label" class="mono-dim">0 clips &bull; 0.0s</span>
+          <label class="zoom-ctl">Zoom <input id="tl-zoom-slider" type="range" min="36" max="150" value="76" /></label>
+        </div>
+      </div>
+
+      <div class="timeline-body">
+        <div class="track-headers">
+          <div class="ruler-corner">TC</div>
+          <div class="track-hdr"><span class="trk-tag tag-cap">T1</span> Captions</div>
+          <div class="track-hdr"><span class="trk-tag tag-ov">V2</span> Graphics</div>
+          <div class="track-hdr"><span class="trk-tag tag-vid">V1</span> Video</div>
+          <div class="track-hdr"><span class="trk-tag tag-aud">A1</span> Dialogue</div>
+          <div class="track-hdr"><span class="trk-tag tag-mus">A2</span> Music/SFX</div>
+        </div>
+        <div id="timeline-scroll" class="timeline-scroll">
+          <div id="timeline-canvas" class="timeline-canvas">
+            <div id="timeline-ruler" class="timeline-ruler"></div>
+            <div id="track-captions" class="track-lane lane-cap"></div>
+            <div id="track-overlays" class="track-lane lane-ov"></div>
+            <div id="track-video" class="track-lane lane-vid"></div>
+            <div id="track-dialogue" class="track-lane lane-aud"></div>
+            <div id="track-music" class="track-lane lane-mus"></div>
+            <div id="playhead" class="playhead"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CONTACT SHEET MODAL -->
+  <div id="sheet-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Render Contact Sheet">
+    <div class="modal-card">
+      <div class="modal-header">
+        <strong>Forensic Keyframe Contact Sheet</strong>
+        <button id="btn-close-modal" class="btn btn-ghost btn-sm">&times; Close</button>
+      </div>
+      <img id="sheet-modal-img" alt="Rendered video contact sheet" />
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/static/js/studio.js"></script>
+</body>
+</html>

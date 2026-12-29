@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "video-editor-guy"
+version = "5.0.0"
+description = "VIDEO EDITOR GUY v5.0 — 100% Free, Open-Source Premiere Pro + CapCut Hybrid NLE Studio, Guided/ONNX AI Vision, Live LUT/VU/Bezier Web Studio, Animated Motion B-Roll + Stock API, Precision EBU R128 + Stem Splitter, Chief AI Editor (Kiran v5.0), Inside Self-Tuner & Next-Version Upgrader."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "python-multipart>=0.0.12",
+    "pydantic>=2.7.0",
+    "numpy>=1.26.0",
+    "scipy>=1.13.0",
+    "pillow>=10.3.0",
+    "faster-whisper>=1.0.3",
+    "opencv-python-headless>=4.9.0",
+    "typer>=0.12.0",
+    "rich>=13.7.0",
+    "httpx>=0.27.0",
+    "aiofiles>=24.1.0",
+]
+
+[project.optional-dependencies]
+demo = ["edge-tts>=6.1.12"]
+dev = ["pytest>=8.0.0", "pytest-asyncio>=0.24.0"]
+
+[project.scripts]
+video-editor-guy = "video_editor_guy.cli.main:app"
+
+[tool.setuptools.packages.find]
+include = ["video_editor_guy*"]
+
+[tool.setuptools.package-data]
+"video_editor_guy.web" = ["*.html", "css/*.css", "js/*.js"]
